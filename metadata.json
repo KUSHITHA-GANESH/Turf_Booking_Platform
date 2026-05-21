@@ -1,0 +1,6 @@
+{
+  "name": "TurfZone",
+  "description": "A modern, fully responsive turf booking web app for football and cricket venues.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,158 @@
+@import "tailwindcss";
+@import "react-datepicker/dist/react-datepicker.css";
+
+@variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* Branded theme colors */
+  --color-primary: #00C853;       /* Vibrant turf green */
+  --color-primary-dark: #007B33;  /* Deep green */
+  --color-accent: #FFD600;        /* Electric yellow for CTAs */
+  --color-dark: #0A0F0D;          /* Near-black background */
+  --color-surface: #111916;       /* Card backgrounds */
+  --color-text-green: #E8F5E9;    /* Light text on dark green */
+  --color-muted-green: #6B7C72;   /* Muted text */
+  --color-danger: #FF3B30;        /* Booked/cancelled */
+
+  /* Typography */
+  --font-display: "Bebas Neue", sans-serif;
+  --font-sans: "DM Sans", sans-serif;
+}
+
+/* Custom animations & components */
+@keyframes marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 25s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Glassmorphism helpers */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 200, 83, 0.15);
+  color: #0f172a;
+  transition: all 0.3s ease;
+}
+
+.dark .glass-panel {
+  background: rgba(17, 25, 22, 0.7);
+  border: 1px solid rgba(0, 200, 83, 0.15);
+  color: #E8F5E9;
+}
+
+.glass-panel-light {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(0, 200, 83, 0.1);
+}
+
+/* React Datepicker styling overrides for high fidelity Dark/Light integration */
+.react-datepicker {
+  font-family: "DM Sans", sans-serif !important;
+  border: 1px solid rgba(0, 200, 83, 0.3) !important;
+  background-color: #111916 !important;
+  color: #E8F5E9 !important;
+  border-radius: 0.75rem !important;
+  overflow: hidden;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
+}
+
+.dark .react-datepicker {
+  background-color: #111916 !important;
+  color: #E8F5E9 !important;
+}
+
+/* Light mode overrides for datepicker */
+html:not(.dark) .react-datepicker {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(0, 200, 83, 0.2) !important;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+.react-datepicker__header {
+  background-color: rgba(0, 200, 83, 0.1) !important;
+  border-bottom: 1px solid rgba(0, 200, 83, 0.2) !important;
+}
+
+html:not(.dark) .react-datepicker__header {
+  background-color: #f1f5f9 !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+.react-datepicker__current-month,
+.react-datepicker__day-name,
+.react-datepicker__time-name {
+  color: inherit !important;
+  font-weight: 600 !important;
+}
+
+.react-datepicker__day {
+  color: inherit !important;
+  transition: all 0.2s ease;
+  border-radius: 9999px !important;
+}
+
+.react-datepicker__day:hover {
+  background-color: rgba(0, 200, 83, 0.2) !important;
+  color: #00C853 !important;
+}
+
+.react-datepicker__day--selected {
+  background-color: #00C853 !important;
+  color: white !important;
+}
+
+.react-datepicker__day--disabled {
+  color: rgba(255, 255, 255, 0.2) !important;
+}
+
+html:not(.dark) .react-datepicker__day--disabled {
+  color: rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Styling for datepicker wrapper input */
+.custom-date-input {
+  width: 100%;
+  background-color: rgba(17, 25, 22, 0.8);
+  border: 1px solid rgba(0, 200, 83, 0.3);
+  color: #E8F5E9;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  outline: none;
+  transition: all 0.2s;
+}
+
+.custom-date-input:focus {
+  border-color: #00C853;
+  box-shadow: 0 0 0 2px rgba(0, 200, 83, 0.2);
+}
+
+html:not(.dark) .custom-date-input {
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+}
+
+html:not(.dark) .custom-date-input:focus {
+  border-color: #00C853;
+}
+
+/* Hide scrollbars but preserve functionality */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
