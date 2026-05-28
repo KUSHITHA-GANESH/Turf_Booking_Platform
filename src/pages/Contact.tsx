@@ -38,13 +38,13 @@ export default function Contact() {
   const mapIframeUrl = "https://maps.google.com/maps?q=Jawaharlal+Nehru+Stadium+Chennai&output=embed";
 
   return (
-    <div id="contact-stage" className="font-sans text-[#E8F5E9] min-h-screen pt-28 pb-20 px-4 bg-gradient-to-b from-[#0A0F0D] via-[#111916] to-[#0A0F0D]">
+    <div id="contact-stage" className="font-sans text-slate-800 dark:text-[#E8F5E9] min-h-screen pt-28 pb-20 px-4 bg-slate-50 dark:bg-gradient-to-b dark:from-[#0A0F0D] dark:via-[#111916] dark:to-[#0A0F0D] transition-colors duration-300">
       <div className="max-w-6xl mx-auto">
         
         {/* Page Head */}
         <div className="text-center max-w-2xl mx-auto mb-16">
           <span className="text-xs font-mono text-primary uppercase tracking-widest font-bold">Get In Touch</span>
-          <h1 className="text-4xl sm:text-5xl font-display font-medium uppercase tracking-wide mt-1 text-white">
+          <h1 className="text-4xl sm:text-5xl font-display font-medium uppercase tracking-wide mt-1 text-slate-800 dark:text-white">
             Contact TurfZone
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 font-sans mt-2">
@@ -63,7 +63,7 @@ export default function Contact() {
             className="glass-panel p-8 rounded-3xl space-y-6"
           >
             <div className="text-left">
-              <h2 className="text-2xl font-display uppercase tracking-wide text-white mb-2">Send Us A Message</h2>
+              <h2 className="text-2xl font-display uppercase tracking-wide text-slate-800 dark:text-white mb-2">Send Us A Message</h2>
               <p className="text-xs text-slate-400 font-sans leading-relaxed">
                 Complete and submit this form, and our on-site manager will get back to your email within 4-6 hours.
               </p>
@@ -82,7 +82,7 @@ export default function Contact() {
                   placeholder="Arjun Kumar"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="w-full bg-[#0A0F0D] border border-primary/10 hover:border-primary/20 focus:border-primary outline-none text-slate-200 text-sm px-4 py-3 rounded-xl transition-all font-sans"
+                  className="w-full bg-white dark:bg-[#0A0F0D] border border-slate-200 dark:border-primary/10 hover:border-primary/20 focus:border-primary outline-none text-slate-800 dark:text-slate-200 text-sm px-4 py-3 rounded-xl transition-all font-sans"
                 />
                 {errors.name && (
                   <span className="text-rose-400 text-xs mt-1 block font-sans font-medium">
@@ -102,7 +102,7 @@ export default function Contact() {
                   placeholder="arjun@email.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full bg-[#0A0F0D] border border-primary/10 hover:border-primary/20 focus:border-primary outline-none text-slate-200 text-sm px-4 py-3 rounded-xl transition-all font-sans"
+                  className="w-full bg-white dark:bg-[#0A0F0D] border border-slate-200 dark:border-primary/10 hover:border-primary/20 focus:border-primary outline-none text-slate-800 dark:text-slate-200 text-sm px-4 py-3 rounded-xl transition-all font-sans"
                 />
                 {errors.email && (
                   <span className="text-rose-400 text-xs mt-1 block font-sans font-medium">
@@ -122,7 +122,7 @@ export default function Contact() {
                   placeholder="Enter detailed inquiries here (e.g. Booking of corporate ground tournaments, gear hires)..."
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  className="w-full bg-[#0A0F0D] border border-primary/10 hover:border-primary/20 focus:border-primary outline-none text-slate-200 text-sm p-4 rounded-xl transition-all font-sans resize-none"
+                  className="w-full bg-white dark:bg-[#0A0F0D] border border-slate-200 dark:border-primary/10 hover:border-primary/20 focus:border-primary outline-none text-slate-800 dark:text-slate-200 text-sm p-4 rounded-xl transition-all font-sans resize-none"
                 />
                 {errors.message && (
                   <span className="text-rose-400 text-xs mt-1 block font-sans font-medium">
@@ -151,7 +151,7 @@ export default function Contact() {
           >
             {/* Address specifics */}
             <div className="glass-panel p-8 rounded-3xl space-y-6 text-left">
-              <h3 className="text-xl font-display uppercase tracking-wide text-white border-b border-primary/10 pb-2">
+              <h3 className="text-xl font-display uppercase tracking-wide text-slate-800 dark:text-white border-b border-primary/10 pb-2">
                 Arena Contacts & Hours
               </h3>
 
@@ -160,7 +160,7 @@ export default function Contact() {
                   <MapPin className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
                   <div>
                     <h4 className="text-[11px] text-slate-500 uppercase tracking-wider">Ground Address</h4>
-                    <span className="text-sm font-sans font-medium text-white leading-relaxed block mt-0.5">
+                    <span className="text-sm font-sans font-medium text-slate-700 dark:text-white leading-relaxed block mt-0.5">
                       Jawaharlal Nehru Stadium Complex, Sydenhams Road, Periamet, Chennai, IN 600003
                     </span>
                   </div>
@@ -171,7 +171,7 @@ export default function Contact() {
                     <Phone className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
                     <div>
                       <h4 className="text-[11px] text-slate-500 uppercase tracking-wider">Inquiries Helpline</h4>
-                      <span className="text-sm text-white block mt-0.5">+91 98765 43210</span>
+                      <span className="text-sm text-slate-700 dark:text-white block mt-0.5">+91 98765 43210</span>
                     </div>
                   </div>
 
@@ -179,7 +179,7 @@ export default function Contact() {
                     <Mail className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
                     <div>
                       <h4 className="text-[11px] text-slate-500 uppercase tracking-wider">Corporate Support Email</h4>
-                      <span className="text-sm text-white block mt-0.5">bookings@turfzone.com</span>
+                      <span className="text-sm text-slate-700 dark:text-white block mt-0.5">bookings@turfzone.com</span>
                     </div>
                   </div>
                 </div>
@@ -188,7 +188,7 @@ export default function Contact() {
                   <Clock className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
                   <div>
                     <h4 className="text-[11px] text-slate-500 uppercase tracking-wider">Gate Booking Hours</h4>
-                    <span className="text-sm font-sans font-medium text-white block mt-0.5">
+                    <span className="text-sm font-sans font-medium text-slate-700 dark:text-white block mt-0.5">
                       Open daily from 06:00 AM to 11:00 PM <span className="text-[#6B7C72]">(Weekends until Midnight)</span>
                     </span>
                   </div>

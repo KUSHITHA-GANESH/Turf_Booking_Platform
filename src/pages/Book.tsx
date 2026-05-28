@@ -5,7 +5,7 @@ import { Calendar, CheckCircle2, User, Phone, Mail, Award, PenTool, ClipboardLis
 import { useBookings } from '../context/BookingContext';
 
 export default function Book() {
-  const { isSlotBooked, addBookings, showToast } = useBookings();
+  const { isSlotBooked, addBooking, showToast } = useBookings();
   const navigate = useNavigate();
 
   // Booking states
@@ -146,22 +146,41 @@ export default function Book() {
       return;
     }
 
-    const bookingsToCreate = selectedIndices.map(idx => {
-      const slotName = timeSlots[idx];
-      return {
-        name: fullName,
-        phone: cleanedPhone,
-        email: emailAddress,
-        sport: selectedSport,
-        date: formattedDate,
-        timeSlot: slotName,
-        notes: specialNotes
-      };
+    const bookingId = "TZ-" + Math.random().toString(36).substring(2, 8).toUpperCase();
+    const allSlots = selectedIndices.map(idx => timeSlots[idx]);
+    
+    const firstSlotStart = timeSlots[selectedIndices[0]].split(/\s*[-–]\s*/)[0];
+    const lastSlotEnd = timeSlots[selectedIndices[selectedIndices.length - 1]].split(/\s*[-–]\s*/)[1];
+    const displayRange = `${firstSlotStart} – ${lastSlotEnd}`;
+
+    const readableSegments = segments.map(seg => {
+      const startSegPart = timeSlots[seg[0]].split(/\s*[-–]\s*/)[0];
+      const endSegPart = timeSlots[seg[seg.length - 1]].split(/\s*[-–]\s*/)[1];
+      return { from: startSegPart, to: endSegPart };
     });
 
-    const results = addBookings(bookingsToCreate);
-    const firstResultBooking = results[0];
-    const jointTimeSlots = selectedIndices.map(idx => timeSlots[idx]).join(" | ");
+    const rate = selectedSport === 'Football' ? 600 : 700;
+    const totalPrice = allSlots.length * rate;
+
+    const booking = {
+      bookingId,
+      name: fullName,
+      phone: cleanedPhone,
+      email: emailAddress,
+      sport: selectedSport,
+      date: formattedDate,
+      slots: allSlots,
+      segments: readableSegments,
+      displayRange,
+      isSplit: segments.length > 1,
+      totalHours: allSlots.length,
+      totalPrice: totalPrice,
+      status: "Confirmed" as const,
+      createdAt: new Date().toISOString(),
+      notes: specialNotes
+    };
+
+    const savedBooking = addBooking(booking);
 
     // Clear local fields
     setFullName('');
@@ -170,24 +189,17 @@ export default function Book() {
     setSpecialNotes('');
     setSelectedIndices([]);
 
-    // Navigate with synthesized combined booking consisting of all generated IDs combined
-    const combinedBooking = {
-      ...firstResultBooking,
-      bookingId: results.map(b => b.bookingId).join(", "),
-      timeSlot: jointTimeSlots,
-    };
-
-    navigate('/confirmation', { state: { booking: combinedBooking } });
+    navigate('/confirmation', { state: { booking: savedBooking } });
   };
 
   return (
-    <div id="booking-stage" className="font-sans text-[#E8F5E9] min-h-screen pt-28 pb-20 px-4 bg-gradient-to-b from-[#0A0F0D] via-[#111916] to-[#0A0F0D]">
+    <div id="booking-stage" className="font-sans text-slate-800 dark:text-[#E8F5E9] min-h-screen pt-28 pb-20 px-4 bg-slate-50 dark:bg-gradient-to-b dark:from-[#0A0F0D] dark:via-[#111916] dark:to-[#0A0F0D] transition-colors duration-300">
       <div className="max-w-6xl mx-auto">
         
         {/* Page Head */}
         <div className="text-center max-w-2xl mx-auto mb-12">
           <span className="text-xs font-mono text-primary uppercase tracking-widest font-bold">Secure Your Field</span>
-          <h1 className="text-4xl sm:text-5xl font-display font-medium uppercase tracking-wide mt-1 text-white">
+          <h1 className="text-4xl sm:text-5xl font-display font-medium uppercase tracking-wide mt-1 text-slate-800 dark:text-white">
             Schedule A Match Slot
           </h1>
           <p className="text-xs sm:text-sm text-slate-400 font-sans mt-2 max-w-md mx-auto">
@@ -203,7 +215,7 @@ export default function Book() {
             
             {/* Panel 1: Configuration */}
             <div className="glass-panel p-6 rounded-2xl">
-              <h2 className="text-lg font-display uppercase tracking-wide text-white mb-4 border-b border-primary/10 pb-2">
+              <h2 className="text-lg font-display uppercase tracking-wide text-slate-800 dark:text-white mb-4 border-b border-primary/10 pb-2">
                 1. Specify Ground Mode
               </h2>
               
@@ -271,7 +283,7 @@ export default function Book() {
             <div className="glass-panel p-6 rounded-2xl">
               <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-4 mb-4 border-b border-primary/10 pb-2">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-lg font-display uppercase tracking-wide text-white">
+                  <h2 className="text-lg font-display uppercase tracking-wide text-slate-800 dark:text-white">
                     2. Select Hourly Slot
                   </h2>
                   {selectedIndices.length > 0 && (
@@ -375,7 +387,7 @@ export default function Book() {
               
               <div className="flex items-center gap-2 mb-4 border-b border-primary/10 pb-2">
                 <ClipboardList className="w-5 h-5 text-primary" />
-                <h2 className="text-lg font-display uppercase tracking-wide text-white">
+                <h2 className="text-lg font-display uppercase tracking-wide text-slate-800 dark:text-white">
                   3. Booking Invoice Summary
                 </h2>
               </div>

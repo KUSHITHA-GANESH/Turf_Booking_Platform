@@ -24,6 +24,7 @@ export default function Navbar() {
   const links = [
     { title: 'Home', path: '/' },
     { title: 'Book Now', path: '/book' },
+    { title: 'Tournaments', path: '/tournaments' },
     { title: 'My Bookings', path: '/bookings' },
     { title: 'Contact Us', path: '/contact' }
   ];

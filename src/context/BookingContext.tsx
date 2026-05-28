@@ -1,26 +1,31 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { Booking } from '../types';
+
+export interface Booking {
+  bookingId: string;
+  name: string;
+  phone: string;
+  email: string;
+  sport: string; // "Football" | "Cricket"
+  date: string; // "YYYY-MM-DD"
+  timeSlot: string; // "06:00 AM - 07:00 AM", etc. (preserved for backwards-compatibility)
+  turfName: string;
+  status: 'Confirmed' | 'Cancelled';
+  createdAt: string;
+  notes?: string;
+
+  // Multi-slot fields
+  slots?: string[];
+  segments?: { from: string; to: string }[];
+  displayRange?: string;
+  isSplit?: boolean;
+  totalHours?: number;
+  totalPrice?: number;
+}
 
 interface BookingContextProps {
   bookings: Booking[];
-  addBooking: (bookingData: {
-    name: string;
-    phone: string;
-    email: string;
-    sport: string;
-    date: string;
-    timeSlot: string;
-    notes?: string;
-  }) => Booking;
-  addBookings: (bookingsData: {
-    name: string;
-    phone: string;
-    email: string;
-    sport: string;
-    date: string;
-    timeSlot: string;
-    notes?: string;
-  }[]) => Booking[];
+  addBooking: (bookingData: any) => Booking;
+  addBookings: (bookingsData: any[]) => Booking[];
   cancelBooking: (bookingId: string) => void;
   isSlotBooked: (date: string, timeSlot: string) => boolean;
   darkMode: boolean;
@@ -37,7 +42,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
   const [darkMode, setDarkMode] = useState<boolean>(true);
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'info' | 'error' } | null>(null);
 
-  // Initialize and load bookings from localStorage
+  // Initialize and load bookings from localStorage & run migrations
   useEffect(() => {
     // 1. Handle dark mode preference
     const savedTheme = localStorage.getItem('turfzone_theme');
@@ -49,13 +54,34 @@ export function BookingProvider({ children }: { children: ReactNode }) {
       document.documentElement.classList.add('dark');
     }
 
-    // 2. Initializing Bookings
+    // 2. Initializing Bookings & Migrations
     const initialized = localStorage.getItem('turfzone_initialized');
     let loadedBookings: Booking[] = [];
 
     const rawBookings = localStorage.getItem('turfzone_bookings');
     if (rawBookings) {
-      loadedBookings = JSON.parse(rawBookings);
+      try {
+        const parsed = JSON.parse(rawBookings);
+        loadedBookings = parsed.map((b: any) => {
+          if (b.slots && b.slots.length > 0) return b; // already new schema, skip
+          
+          const parts = b.timeSlot ? b.timeSlot.split(/[-–]/).map((s: string) => s.trim()) : ["Unknown", "Unknown"];
+          return {
+            ...b,
+            slots: b.timeSlot ? [b.timeSlot] : [],
+            segments: b.timeSlot
+              ? [{ from: parts[0], to: parts[1] || parts[0] }]
+              : [],
+            displayRange: b.timeSlot || "Unknown",
+            isSplit: false,
+            totalHours: 1,
+            totalPrice: b.totalPrice || (b.sport === 'Cricket' ? 700 : 600)
+          };
+        });
+        localStorage.setItem('turfzone_bookings', JSON.stringify(loadedBookings));
+      } catch (err) {
+        console.error("Error migrating legacy bookings:", err);
+      }
     }
 
     if (!initialized || loadedBookings.length === 0) {
@@ -75,6 +101,12 @@ export function BookingProvider({ children }: { children: ReactNode }) {
           sport: "Football",
           date: formatOffsetDate(1), // Tomorrow
           timeSlot: "06:00 PM - 07:00 PM",
+          slots: ["06:00 PM - 07:00 PM"],
+          segments: [{ from: "06:00 PM", to: "07:00 PM" }],
+          displayRange: "06:00 PM - 07:00 PM",
+          isSplit: false,
+          totalHours: 1,
+          totalPrice: 600,
           turfName: "TurfZone Arena",
           status: "Confirmed",
           createdAt: new Date().toISOString(),
@@ -88,6 +120,12 @@ export function BookingProvider({ children }: { children: ReactNode }) {
           sport: "Cricket",
           date: formatOffsetDate(2), // In 2 days
           timeSlot: "07:00 AM - 08:00 AM",
+          slots: ["07:00 AM - 08:00 AM"],
+          segments: [{ from: "07:00 AM", to: "08:00 AM" }],
+          displayRange: "07:00 AM - 08:00 AM",
+          isSplit: false,
+          totalHours: 1,
+          totalPrice: 700,
           turfName: "TurfZone Arena",
           status: "Confirmed",
           createdAt: new Date().toISOString(),
@@ -101,6 +139,12 @@ export function BookingProvider({ children }: { children: ReactNode }) {
           sport: "Football",
           date: formatOffsetDate(3), // In 3 days
           timeSlot: "05:00 PM - 06:00 PM",
+          slots: ["05:00 PM - 06:00 PM"],
+          segments: [{ from: "05:00 PM", to: "06:00 PM" }],
+          displayRange: "05:00 PM - 06:00 PM",
+          isSplit: false,
+          totalHours: 1,
+          totalPrice: 600,
           turfName: "TurfZone Arena",
           status: "Confirmed",
           createdAt: new Date().toISOString(),
@@ -122,23 +166,15 @@ export function BookingProvider({ children }: { children: ReactNode }) {
     localStorage.setItem('turfzone_bookings', JSON.stringify(newBookings));
   };
 
-  const addBooking = (bookingData: {
-    name: string;
-    phone: string;
-    email: string;
-    sport: string;
-    date: string;
-    timeSlot: string;
-    notes?: string;
-  }) => {
+  const addBooking = (bookingData: any) => {
     // Generate a random 6-character uppercase ID like TZ-A4F2
     const randomHex = Math.random().toString(36).substring(2, 8).toUpperCase();
     const newBooking: Booking = {
-      bookingId: `TZ-${randomHex}`,
-      ...bookingData,
+      bookingId: bookingData.bookingId || `TZ-${randomHex}`,
       turfName: "TurfZone Arena",
       status: 'Confirmed',
       createdAt: new Date().toISOString(),
+      ...bookingData,
     };
 
     setBookings(prev => {
@@ -151,23 +187,15 @@ export function BookingProvider({ children }: { children: ReactNode }) {
     return newBooking;
   };
 
-  const addBookings = (bookingsData: {
-    name: string;
-    phone: string;
-    email: string;
-    sport: string;
-    date: string;
-    timeSlot: string;
-    notes?: string;
-  }[]) => {
+  const addBookings = (bookingsData: any[]) => {
     const newBookings: Booking[] = bookingsData.map(data => {
       const randomHex = Math.random().toString(36).substring(2, 8).toUpperCase();
       return {
         bookingId: `TZ-${randomHex}`,
-        ...data,
         turfName: "TurfZone Arena",
         status: 'Confirmed',
         createdAt: new Date().toISOString(),
+        ...data,
       };
     });
 
@@ -194,7 +222,9 @@ export function BookingProvider({ children }: { children: ReactNode }) {
 
   const isSlotBooked = (date: string, timeSlot: string): boolean => {
     return bookings.some(
-      b => b.date === date && b.timeSlot === timeSlot && b.status === 'Confirmed'
+      b => b.date === date && b.status === 'Confirmed' && (
+        b.slots ? b.slots.includes(timeSlot) : b.timeSlot === timeSlot
+      )
     );
   };
 

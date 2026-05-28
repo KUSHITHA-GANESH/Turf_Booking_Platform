@@ -6,9 +6,11 @@ import {
   TrendingUp, Users, Map, Star, MessageSquareQuote, Check
 } from 'lucide-react';
 import { useBookings } from '../context/BookingContext';
+import { useTournaments } from '../context/TournamentContext';
 
 export default function Home() {
   const { bookings } = useBookings();
+  const { tournaments } = useTournaments();
   const [activeFaq, setActiveFaq] = useState<number | null>(null);
   const [activeTestimonial, setActiveTestimonial] = useState(0);
 
@@ -16,8 +18,8 @@ export default function Home() {
   const heroImage = "https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=1920&q=80";
 
   const galleryImages = [
-    { src: "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=600&q=80", tag: "Football Ground" },
-    { src: "https://images.unsplash.com/photo-1529516548873-9ce57c8f155e?w=600&q=80", tag: "Night Lights" },
+    { src: "https://images.unsplash.com/photo-1518063319789-7217e6706b04?w=600&q=80", tag: "Premium Turf Field" },
+    { src: "https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=600&q=80", tag: "Night Lights" },
     { src: "https://images.unsplash.com/photo-1431324155629-1a6deb1dec8d?w=600&q=80", tag: "Match Play" },
     { src: "https://images.unsplash.com/photo-1560272564-c83b66b1ad12?w=600&q=80", tag: "Net Pitch" },
     { src: "https://images.unsplash.com/photo-1518604666860-9ed391f76460?w=600&q=80", tag: "Safe Grass" },
@@ -126,16 +128,45 @@ export default function Home() {
   };
 
   return (
-    <div className="font-sans text-[#E8F5E9] overflow-x-hidden min-h-screen">
+    <div className="font-sans text-slate-800 dark:text-[#E8F5E9] overflow-x-hidden min-h-screen transition-colors duration-300">
       
       {/* SECTION 1: HERO */}
-      <section id="hero" className="relative min-h-screen flex items-center justify-center pt-24 pb-16 px-4">
-        {/* Background visual with rich dark overlay */}
-        <div 
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: `url(${heroImage})` }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F0D]/90 via-[#0A0F0D]/75 to-[#0A0F0D]" />
+      <section id="hero" className="relative min-h-screen flex items-center justify-center pt-24 pb-16 px-4 overflow-hidden">
+        {/* Background visual - premium looping video with high-definition poster fallback */}
+        <div className="absolute inset-0 z-0">
+          {/* Static high-definition image layer behind the video for zero-flicker load buffer and fail-safes */}
+          <div 
+            className="absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-1000"
+            style={{ backgroundImage: `url(${heroImage})` }}
+          />
+
+          {/* Video player with force-play programmatical mute block bypassing React's mute attribute delays */}
+          <video
+            ref={(el) => {
+              if (el) {
+                el.muted = true;
+                el.defaultMuted = true;
+                el.play().catch((err) => {
+                  console.warn("Autoplay prevented or video loading block:", err);
+                });
+              }
+            }}
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="absolute inset-0 w-full h-full object-cover opacity-80"
+            poster={heroImage}
+          >
+            {/* High-definition, CORS-supported background video stream sources */}
+            <source src="https://assets.mixkit.co/videos/preview/mixkit-football-stadium-with-floodlights-at-night-42284-large.mp4" type="video/mp4" />
+            <source src="https://assets.mixkit.co/videos/preview/mixkit-stadium-at-night-with-floodlights-42284-large.mp4" type="video/mp4" />
+            <source src="https://assets.mixkit.co/videos/preview/mixkit-soccer-ball-being-kicked-on-the-field-24021-large.mp4" type="video/mp4" />
+            <source src="https://raw.githubusercontent.com/thefuriousdev/world-cup-stadiums/master/public/videos/stadium-video.mp4" type="video/mp4" />
+          </video>
+          {/* Subtle gradient dark overlay matching the dark/light dynamic theme transitions */}
+          <div className="absolute inset-0 bg-gradient-to-b from-[#0A0F0D]/90 via-[#0A0F0D]/75 to-[#0A0F0D] mix-blend-multiply opacity-95" />
+        </div>
 
         {/* Content container */}
         <div className="relative max-w-5xl mx-auto text-center z-10 px-4 sm:px-6 lg:px-8 flex flex-col items-center">
@@ -238,12 +269,12 @@ export default function Home() {
       </section>
 
       {/* SECTION 3: FEATURES GRID */}
-      <section id="features" className="py-24 bg-gradient-to-b from-[#0A0F0D] to-[#111916] relative">
+      <section id="features" className="py-24 bg-white dark:bg-gradient-to-b dark:from-[#0A0F0D] dark:to-[#111916] relative transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center max-w-3xl mx-auto mb-16">
             <span className="text-xs font-mono text-primary uppercase tracking-widest font-semibold">Why Choose TurfZone</span>
-            <h2 className="text-4xl sm:text-5xl font-display font-bold uppercase tracking-wide mt-2">
+            <h2 className="text-4xl sm:text-5xl font-display font-bold uppercase tracking-wide mt-2 text-slate-800 dark:text-white">
               Engineered For True Sports Fans
             </h2>
             <div className="w-16 h-1 bg-primary mx-auto mt-4 rounded-full" />
@@ -261,7 +292,7 @@ export default function Home() {
                 <Calendar className="w-6 h-6" />
               </div>
               <h3 className="text-2xl font-display font-medium tracking-wide uppercase">Easy Online Booking</h3>
-              <p className="text-slate-400 text-sm leading-relaxed">
+              <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
                 Skip endless WhatsApp back-and-forth messaging. Check exact hourly windows on our clean date-picker slot grids and book instantly.
               </p>
             </motion.div>
@@ -276,7 +307,7 @@ export default function Home() {
                 <Award className="w-6 h-6" />
               </div>
               <h3 className="text-2xl font-display font-medium tracking-wide uppercase">Verified Premium AstroTurf</h3>
-              <p className="text-slate-400 text-sm leading-relaxed">
+              <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
                 High-density FIFA grade AstroTurf cushioning with deep shock absorption structure, reducing muscle pressure and friction injuries.
               </p>
             </motion.div>
@@ -291,7 +322,7 @@ export default function Home() {
                 <CheckCircle2 className="w-6 h-6" />
               </div>
               <h3 className="text-2xl font-display font-medium tracking-wide uppercase">Instant Confirmed Receipt</h3>
-              <p className="text-slate-400 text-sm leading-relaxed">
+              <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
                 Each reservation generates a distinct booking ID and invoice immediately. Download a formal PDF receipt or share directly on WhatsApp in one click.
               </p>
             </motion.div>
@@ -301,12 +332,12 @@ export default function Home() {
       </section>
 
       {/* SECTION 4: GALLERY */}
-      <section id="gallery" className="py-24 bg-slate-50 dark:bg-[#0A0F0D]">
+      <section id="gallery" className="py-24 bg-slate-50 dark:bg-[#0A0F0D] transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center max-w-3xl mx-auto mb-16">
             <span className="text-xs font-mono text-primary uppercase tracking-widest font-semibold">Our Stadium Grounds</span>
-            <h2 className="text-4xl sm:text-5xl font-display font-bold uppercase tracking-wide mt-2">
+            <h2 className="text-4xl sm:text-5xl font-display font-bold uppercase tracking-wide mt-2 text-slate-800 dark:text-white">
               High Definition Arena Gallery
             </h2>
             <div className="w-16 h-1 bg-primary mx-auto mt-4 rounded-full" />
@@ -349,12 +380,12 @@ export default function Home() {
       </section>
 
       {/* SECTION 5: PRICING */}
-      <section id="pricing" className="py-24 bg-gradient-to-b from-[#0A0F0D] to-[#111916]">
+      <section id="pricing" className="py-24 bg-white dark:bg-[#0A0F0D] transition-colors duration-300">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center max-w-3xl mx-auto mb-16">
             <span className="text-xs font-mono text-primary uppercase tracking-widest font-semibold">Transparent Rates</span>
-            <h2 className="text-4xl sm:text-5xl font-display font-bold uppercase tracking-wide mt-2">
+            <h2 className="text-4xl sm:text-5xl font-display font-bold uppercase tracking-wide mt-2 text-slate-800 dark:text-white">
               Simple Hourly Packages
             </h2>
             <div className="w-16 h-1 bg-primary mx-auto mt-4 rounded-full" />
@@ -364,12 +395,18 @@ export default function Home() {
             {pricingCards.map((p, index) => (
               <motion.div
                 key={index}
-                whileHover={{ y: -8 }}
-                transition={{ duration: 0.25 }}
-                className={`relative rounded-3xl p-8 flex flex-col justify-between text-left border ${
+                whileHover={{ 
+                  y: -12,
+                  scale: 1.03,
+                  boxShadow: p.popular 
+                    ? "0 25px 50px -12px rgba(255, 214, 0, 0.35)" 
+                    : "0 25px 50px -12px rgba(0, 200, 83, 0.22)"
+                }}
+                transition={{ type: "spring", stiffness: 350, damping: 20 }}
+                className={`relative rounded-3xl p-8 flex flex-col justify-between text-left border transition-all duration-300 ${
                   p.popular
                     ? 'bg-slate-100 dark:bg-[#15231c] border-accent shadow-[0_10px_40px_rgba(255,214,0,0.15)]'
-                    : 'bg-white dark:bg-[#111916] border-slate-200 dark:border-primary/10'
+                    : 'bg-white dark:bg-[#111916] border-slate-200 dark:border-primary/10 shadow-sm dark:shadow-none'
                 }`}
               >
                 {p.popular && (
@@ -394,7 +431,7 @@ export default function Home() {
                     <span className="text-4xl sm:text-5xl font-display font-black text-primary">
                       {p.price}
                     </span>
-                    <span className="text-xs text-slate-400 uppercase tracking-widest font-mono">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-widest font-mono">
                       / {p.duration}
                     </span>
                   </div>
@@ -426,14 +463,108 @@ export default function Home() {
         </div>
       </section>
 
+      {/* SECTION: UPCOMING TOURNAMENTS */}
+      <section id="upcoming-tournaments" className="py-24 bg-slate-50 dark:bg-[#0A0F0D] transition-colors duration-300">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          
+          <div className="text-center max-w-3xl mx-auto mb-16">
+            <span className="text-xs font-mono text-primary uppercase tracking-widest font-semibold">Compete & Win</span>
+            <h2 className="text-4xl sm:text-5xl font-display font-bold uppercase tracking-wide mt-2 text-slate-800 dark:text-white">
+              Upcoming Tournaments
+            </h2>
+            <div className="w-16 h-1 bg-primary mx-auto mt-4 rounded-full" />
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch mb-12">
+            {tournaments.filter(t => t.status === 'open').slice(0, 3).map((t) => (
+              <motion.div
+                key={t.id}
+                whileHover={{ 
+                  y: -12,
+                  scale: 1.03,
+                  boxShadow: "0 25px 50px -12px rgba(0, 200, 83, 0.22)"
+                }}
+                transition={{ type: "spring", stiffness: 350, damping: 20 }}
+                className="relative rounded-3xl p-8 flex flex-col justify-between text-left border bg-white dark:bg-[#111916] border-slate-200 dark:border-primary/10 shadow-sm dark:shadow-none transition-all duration-300"
+              >
+                <div>
+                  <div className="flex justify-between items-center mb-4">
+                    <span className={`text-[10px] uppercase font-mono font-bold px-2.5 py-1 rounded-full border ${
+                      t.sport === 'football' 
+                        ? 'bg-primary/10 text-primary border-primary/20' 
+                        : t.sport === 'cricket' 
+                        ? 'bg-yellow-500/10 text-yellow-500 border-yellow-500/20' 
+                        : 'bg-sky-500/10 text-sky-500 border-sky-500/20'
+                    }`}>
+                      {t.sport}
+                    </span>
+                    <span className="text-xs font-mono font-bold text-primary uppercase tracking-widest flex items-center gap-1.5 bg-primary/5 px-2.5 py-1 rounded-full">
+                      <span className="w-2 h-2 bg-primary rounded-full animate-pulse" />
+                      Open
+                    </span>
+                  </div>
+
+                  <h3 className="text-2xl font-display uppercase tracking-wider text-slate-800 dark:text-white font-black mb-1 line-clamp-1">
+                    {t.title}
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 font-medium mb-4">
+                    Organized by <span className="font-bold text-slate-600 dark:text-slate-300">{t.org}</span>
+                  </p>
+
+                  <div className="space-y-3 mb-6 text-sm py-4 border-y border-slate-100 dark:border-primary/5">
+                    <div className="flex items-center gap-3 text-slate-600 dark:text-slate-300">
+                      <Calendar className="w-4 h-4 text-primary flex-shrink-0" />
+                      <span className="font-medium text-xs sm:text-xs">{t.date}</span>
+                    </div>
+                    <div className="flex items-center gap-3 text-slate-600 dark:text-slate-300">
+                      <Users className="w-4 h-4 text-primary flex-shrink-0" />
+                      <span className="font-medium text-xs sm:text-xs">{t.format}</span>
+                    </div>
+                  </div>
+
+                  <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-6 line-clamp-2">
+                    {t.description}
+                  </p>
+                </div>
+
+                <div className="flex justify-between items-end gap-3 mt-4">
+                  <div className="flex flex-col text-left">
+                    <span className="text-[9px] font-mono font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500">Prize Pool</span>
+                    <span className="text-2xl font-display font-black text-yellow-500 tracking-wide">{t.prize}</span>
+                  </div>
+                  <Link
+                    to="/tournaments"
+                    className="px-5 py-2.5 bg-primary text-black font-semibold text-xs rounded-xl uppercase tracking-wider hover:bg-emerald-400 active:scale-95 transition-all cursor-pointer"
+                  >
+                    Register
+                  </Link>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          <div className="flex justify-center mt-10">
+            <Link
+              to="/tournaments"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="inline-flex items-center gap-2 group px-8 py-3.5 bg-white dark:bg-[#111916] text-slate-800 dark:text-[#E8F5E9] font-bold text-sm rounded-xl uppercase tracking-wider border border-slate-200 dark:border-primary/20 hover:border-primary transition-all cursor-pointer"
+            >
+              View All Tournaments
+              <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            </Link>
+          </div>
+
+        </div>
+      </section>
+
       {/* SECTION 6: TESTIMONIALS (AUTO-PLAYING FRAMEWORK) */}
-      <section id="testimonials" className="py-24 bg-slate-50 dark:bg-[#0A0F0D]">
+      <section id="testimonials" className="py-24 bg-slate-50 dark:bg-[#0A0F0D] transition-colors duration-300">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           
           <div className="mb-10 text-center flex flex-col items-center">
             <MessageSquareQuote className="w-12 h-12 text-primary/40 mb-4" />
             <span className="text-xs font-mono text-primary uppercase tracking-widest font-semibold">Testimonials</span>
-            <h2 className="text-3xl sm:text-4xl font-display font-bold uppercase tracking-wide mt-2">
+            <h2 className="text-3xl sm:text-4xl font-display font-bold uppercase tracking-wide mt-2 text-slate-800 dark:text-white">
               Word From Chennai Players
             </h2>
           </div>
@@ -486,12 +617,12 @@ export default function Home() {
       </section>
 
       {/* SECTION 7: FAQ ACCORDION */}
-      <section id="faq" className="py-24 bg-gradient-to-b from-[#0A0F0D] to-[#050807]">
+      <section id="faq" className="py-24 bg-white dark:bg-gradient-to-b dark:from-[#0A0F0D] dark:to-[#050807] transition-colors duration-300">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="text-center mb-16">
             <span className="text-xs font-mono text-primary uppercase tracking-widest font-semibold">Got Questions?</span>
-            <h2 className="text-3xl sm:text-4xl font-display font-bold uppercase tracking-wide mt-2">
+            <h2 className="text-3xl sm:text-4xl font-display font-bold uppercase tracking-wide mt-2 text-slate-800 dark:text-white">
               Frequently Asked Questions
             </h2>
             <div className="w-16 h-1 bg-primary mx-auto mt-4 rounded-full" />

@@ -30,12 +30,12 @@ export default function Confirmation() {
 
   if (!booking) {
     return (
-      <div id="no-booking-wrapper" className="font-sans text-[#E8F5E9] min-h-screen pt-36 pb-20 px-4 flex items-center justify-center bg-[#0A0F0D]">
+      <div id="no-booking-wrapper" className="font-sans text-slate-800 dark:text-[#E8F5E9] min-h-screen pt-36 pb-20 px-4 flex items-center justify-center bg-slate-50 dark:bg-[#0A0F0D] transition-colors duration-300">
         <div className="glass-panel p-8 rounded-3xl max-w-md w-full text-center space-y-6">
           <div className="w-16 h-16 bg-rose-500/10 border border-rose-500/20 rounded-full flex items-center justify-center mx-auto text-rose-500">
             <Info className="w-8 h-8" />
           </div>
-          <h1 className="text-3xl font-display uppercase tracking-wide text-white">No Booking Found</h1>
+          <h1 className="text-3xl font-display uppercase tracking-wide text-slate-800 dark:text-white">No Booking Found</h1>
           <p className="text-sm text-slate-400">
             It looks like you navigated here directly or your session expired. Please proceed to the checkout area to book an active slot.
           </p>
@@ -52,7 +52,7 @@ export default function Confirmation() {
 
   // Action 1: WhatsApp Share Details
   const handleWhatsAppShare = () => {
-    const msg = `Booking Confirmed! 🎉\nID: ${booking.bookingId}\nSport: ${booking.sport}\nDate: ${booking.date}\nTime: ${booking.timeSlot}\nTurf: ${booking.turfName}\nPlayer: ${booking.name}\n\nSee you on the ground! 🏆`;
+    const msg = `Booking Confirmed! 🎉\nID: ${booking.bookingId}\nSport: ${booking.sport}\nDate: ${booking.date}\nTime: ${booking.displayRange || booking.timeSlot}\nTurf: ${booking.turfName}\nPlayer: ${booking.name}\n\nSee you on the ground! 🏆`;
     window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
     showToast("Opening WhatsApp Web to share...", "info");
   };
@@ -145,11 +145,9 @@ export default function Confirmation() {
       doc.setTextColor(15, 23, 42);
       doc.text(booking.sport.toUpperCase(), leftMargin + 5, yCoord);
       doc.text(booking.date, leftMargin + 50, yCoord);
-      doc.text(booking.timeSlot, leftMargin + 90, yCoord);
+      doc.text(booking.displayRange || booking.timeSlot, leftMargin + 90, yCoord);
 
-      const slotsList = booking.timeSlot.split(/[|,&]/).map((s: string) => s.trim()).filter(Boolean);
-      const hoursCount = slotsList.length > 0 ? slotsList.length : 1;
-      const rateNum = (booking.sport === 'Football' ? 600 : 700) * hoursCount;
+      const rateNum = booking.totalPrice || ((booking.sport === 'Football' ? 600 : 700) * (booking.totalHours || 1));
       doc.setFont("helvetica", "bold");
       doc.text(`INR ${rateNum}.00`, leftMargin + 140, yCoord);
 
@@ -213,13 +211,11 @@ export default function Confirmation() {
     }
   };
 
-  const slotsList = booking.timeSlot.split(/[|,&]/).map((s: string) => s.trim()).filter(Boolean);
-  const hoursCount = slotsList.length > 0 ? slotsList.length : 1;
-  const totalCostValue = (booking.sport === 'Football' ? 600 : 700) * hoursCount;
+  const totalCostValue = booking.totalPrice || ((booking.sport === 'Football' ? 600 : 700) * (booking.totalHours || 1));
   const formattedAmount = `₹${totalCostValue}`;
 
   return (
-    <div id="confirmation-stage" className="font-sans text-[#E8F5E9] min-h-screen pt-28 pb-20 px-4 bg-gradient-to-b from-[#0A0F0D] via-[#111916] to-[#0A0F0D]">
+    <div id="confirmation-stage" className="font-sans text-slate-800 dark:text-[#E8F5E9] min-h-screen pt-28 pb-20 px-4 bg-slate-50 dark:bg-gradient-to-b dark:from-[#0A0F0D] dark:via-[#111916] dark:to-[#0A0F0D] transition-colors duration-300">
       <div className="max-w-2xl mx-auto">
         
         {/* Animated Celebration Banner */}
@@ -228,7 +224,7 @@ export default function Confirmation() {
             <CheckCircle2 className="w-10 h-10" />
           </div>
           <span className="text-xs font-mono text-primary uppercase tracking-widest font-black">Success!</span>
-          <h1 className="text-4xl sm:text-5xl font-display font-medium uppercase tracking-wide mt-1 text-white">
+          <h1 className="text-4xl sm:text-5xl font-display font-medium uppercase tracking-wide mt-1 text-slate-800 dark:text-white">
             Booking Confirmed!
           </h1>
           <p className="text-xs text-slate-400 font-sans mt-2 max-w-sm">
@@ -256,12 +252,12 @@ export default function Confirmation() {
             {/* Primary Grid info columns */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-left border-b border-primary/10 pb-6">
               
-              {/* Box 1: Date */}
+               {/* Box 1: Date */}
               <div className="flex gap-3 items-start">
                 <Calendar className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
-                <div>
+                 <div>
                   <h4 className="text-xs font-mono text-slate-500 uppercase tracking-wider">Scheduled Date</h4>
-                  <p className="text-sm font-semibold text-white mt-1">{booking.date}</p>
+                  <p className="text-sm font-semibold text-slate-800 dark:text-white mt-1">{booking.date}</p>
                 </div>
               </div>
 
@@ -270,7 +266,22 @@ export default function Confirmation() {
                 <Clock className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
                 <div>
                   <h4 className="text-xs font-mono text-slate-500 uppercase tracking-wider">Timeslot Hour</h4>
-                  <p className="text-sm font-semibold text-white mt-1">{booking.timeSlot}</p>
+                  {(!booking.isSplit && booking.segments && booking.segments.length === 1) || !booking.segments ? (
+                    <p className="text-sm font-semibold text-slate-800 dark:text-white mt-1">
+                      {booking.displayRange || booking.timeSlot} {booking.totalHours ? `(${booking.totalHours} hrs)` : ""}
+                    </p>
+                  ) : (
+                    <>
+                      <p className="text-sm font-semibold text-slate-800 dark:text-white mt-1">
+                        {booking.displayRange || booking.timeSlot} — Split Booking
+                      </p>
+                      {booking.segments && booking.segments.map((seg: any, idx: number) => (
+                        <span key={idx} className="block text-xs text-slate-400 dark:text-slate-400 mt-1.5 pl-2 border-l border-primary/20 font-mono">
+                          Segment {idx + 1}: {seg.from} – {seg.to}
+                        </span>
+                      ))}
+                    </>
+                  )}
                 </div>
               </div>
 
@@ -288,7 +299,7 @@ export default function Confirmation() {
                 <MapPin className="w-5 h-5 text-primary mt-1 flex-shrink-0" />
                 <div>
                   <h4 className="text-xs font-mono text-slate-500 uppercase tracking-wider">Venue Location</h4>
-                  <p className="text-sm font-semibold text-white mt-1">TurfZone Arena Complex</p>
+                  <p className="text-sm font-semibold text-slate-800 dark:text-white mt-1">TurfZone Arena Complex</p>
                 </div>
               </div>
 
@@ -296,20 +307,20 @@ export default function Confirmation() {
 
             {/* Billing Player Details */}
             <div className="text-left space-y-4">
-              <h3 className="text-sm font-display uppercase tracking-wider text-white">Player Billing Invoice</h3>
+              <h3 className="text-sm font-display uppercase tracking-wider text-slate-805 dark:text-white">Player Billing Invoice</h3>
               
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono text-slate-300 bg-[#050807] p-4 rounded-xl border border-primary/5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono text-slate-600 dark:text-slate-300 bg-white dark:bg-[#050807] p-4 rounded-xl border border-slate-200 dark:border-primary/5">
                 <div className="flex items-center gap-2.5">
                   <User className="w-4 h-4 text-slate-500" />
-                  <span>Name: <strong className="text-white">{booking.name}</strong></span>
+                  <span>Name: <strong className="text-slate-800 dark:text-white">{booking.name}</strong></span>
                 </div>
                 <div className="flex items-center gap-2.5">
                   <Phone className="w-4 h-4 text-slate-500" />
-                  <span>Phone: <strong className="text-white">+91 {booking.phone}</strong></span>
+                  <span>Phone: <strong className="text-slate-800 dark:text-white">+91 {booking.phone}</strong></span>
                 </div>
                 <div className="flex items-center gap-2.5 sm:col-span-2">
                   <Receipt className="w-4 h-4 text-slate-500" />
-                  <span>Email: <strong className="text-white">{booking.email}</strong></span>
+                  <span>Email: <strong className="text-slate-800 dark:text-white">{booking.email}</strong></span>
                 </div>
                 {booking.notes && (
                   <div className="sm:col-span-2 pt-2 border-t border-primary/5 text-slate-400">
