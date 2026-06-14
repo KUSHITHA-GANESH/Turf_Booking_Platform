@@ -7,7 +7,7 @@ export interface Booking {
   date: string; // "YYYY-MM-DD"
   timeSlot: string; // "06:00 AM - 07:00 AM", etc.
   turfName: string;
-  status: 'Confirmed' | 'Cancelled';
+  status: 'Confirmed' | 'Cancelled' | 'Blocked';
   createdAt: string;
   notes?: string;
 }

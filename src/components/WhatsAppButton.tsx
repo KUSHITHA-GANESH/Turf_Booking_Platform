@@ -1,7 +1,21 @@
 import { MessageSquareCode } from 'lucide-react';
 
 export default function WhatsAppButton() {
-  const whatsappUrl = "https://wa.me/919876543210?text=Hi!%20I%20want%20to%20book%20a%20turf%20slot.";
+  const storedSettings = localStorage.getItem("tz_admin_settings");
+  let phone = "919876543210";
+  
+  if (storedSettings) {
+    try {
+      const parsed = JSON.parse(storedSettings);
+      if (parsed.whatsapp) {
+        phone = parsed.whatsapp;
+      }
+    } catch (e) {
+      console.error("Error reading WhatsApp setting:", e);
+    }
+  }
+
+  const whatsappUrl = `https://wa.me/${phone}?text=Hi!%20I%20want%20to%20book%20a%20turf%20slot.`;
 
   return (
     <a

@@ -164,7 +164,17 @@ const TOURNAMENTS: Tournament[] = [
 
 export function TournamentProvider({ children }: { children: ReactNode }) {
   const [registrations, setRegistrations] = useState<TournamentRegistration[]>([]);
-  const [tournaments, setTournaments] = useState<Tournament[]>(TOURNAMENTS);
+  const [tournaments, setTournaments] = useState<Tournament[]>(() => {
+    const stored = localStorage.getItem('tz_admin_tournaments');
+    if (stored) {
+      try {
+        return JSON.parse(stored);
+      } catch (e) {
+        console.error("Error parsing tz_admin_tournaments from localStorage:", e);
+      }
+    }
+    return TOURNAMENTS;
+  });
 
   // Load registrations from localStorage on mount
   useEffect(() => {

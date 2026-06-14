@@ -9,7 +9,7 @@ export interface Booking {
   date: string; // "YYYY-MM-DD"
   timeSlot: string; // "06:00 AM - 07:00 AM", etc. (preserved for backwards-compatibility)
   turfName: string;
-  status: 'Confirmed' | 'Cancelled';
+  status: 'Confirmed' | 'Cancelled' | 'Blocked';
   createdAt: string;
   notes?: string;
 
@@ -172,7 +172,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
     const newBooking: Booking = {
       bookingId: bookingData.bookingId || `TZ-${randomHex}`,
       turfName: "TurfZone Arena",
-      status: 'Confirmed',
+      status: bookingData.status || 'Confirmed',
       createdAt: new Date().toISOString(),
       ...bookingData,
     };
@@ -183,7 +183,11 @@ export function BookingProvider({ children }: { children: ReactNode }) {
       return updated;
     });
 
-    showToast(`Successfully booked slot for ${bookingData.sport}!`, 'success');
+    if (newBooking.status === 'Blocked') {
+      showToast(`Successfully blocked selected slots!`, 'success');
+    } else {
+      showToast(`Successfully booked slot for ${bookingData.sport}!`, 'success');
+    }
     return newBooking;
   };
 
@@ -222,7 +226,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
 
   const isSlotBooked = (date: string, timeSlot: string): boolean => {
     return bookings.some(
-      b => b.date === date && b.status === 'Confirmed' && (
+      b => b.date === date && (b.status === 'Confirmed' || b.status === 'Blocked') && (
         b.slots ? b.slots.includes(timeSlot) : b.timeSlot === timeSlot
       )
     );

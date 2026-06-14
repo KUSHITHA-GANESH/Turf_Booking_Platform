@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTournaments, Tournament, TournamentRegistration } from '../context/TournamentContext';
+import BracketGenerator from '../components/admin/BracketGenerator';
 
 const FEATURED_TOURNAMENT = {
   id: "TZ-FT001",
@@ -29,6 +30,9 @@ export default function Tournaments() {
   // Filter states
   const [selectedSportFilter, setSelectedSportFilter] = useState<'all' | 'football' | 'cricket' | 'open'>('all');
   const [searchQuery, setSearchQuery] = useState('');
+
+  // Bracket state
+  const [expandedBracketId, setExpandedBracketId] = useState<string | null>(null);
 
   // Modal registration state
   const [activeRegTournament, setActiveRegTournament] = useState<Tournament | typeof FEATURED_TOURNAMENT | null>(null);
@@ -155,7 +159,7 @@ export default function Tournaments() {
   };
 
   return (
-    <div className="h-screen overflow-y-auto no-scrollbar bg-slate-50 dark:bg-[#0A0F0D] font-sans transition-colors duration-300 pb-20 pt-20 scroll-smooth">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#0A0F0D] font-sans transition-colors duration-300 pb-20 pt-28">
       <style>{`
         .no-scrollbar::-webkit-scrollbar {
           display: none !important;
@@ -543,6 +547,23 @@ export default function Tournaments() {
                         </button>
                       )}
                     </div>
+
+                    {/* View Bracket Button & Section */}
+                    {localStorage.getItem(`tz_bracket_${t.id}`) && (
+                      <div className="mt-4 pt-4 border-t border-slate-100 dark:border-primary/5 text-left">
+                        <button
+                          onClick={() => setExpandedBracketId(expandedBracketId === t.id ? null : t.id)}
+                          className="text-xs font-mono text-primary hover:underline cursor-pointer flex items-center gap-1.5 focus:outline-none"
+                        >
+                          🏆 {expandedBracketId === t.id ? 'Hide Playoff Bracket' : 'View Playoff Bracket'}
+                        </button>
+                        {expandedBracketId === t.id && (
+                          <div className="mt-4 p-2 bg-[#0A0F0D] rounded-2xl overflow-hidden border border-primary/10">
+                            <BracketGenerator tournament={t} readOnly={true} />
+                          </div>
+                        )}
+                      </div>
+                    )}
 
                   </motion.div>
                 );

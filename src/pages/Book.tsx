@@ -24,6 +24,12 @@ export default function Book() {
   // Validation feedback
   const [validationErrors, setValidationErrors] = useState<{ [key: string]: string }>({});
 
+  // Dynamic pricing settings from admin dashboard
+  const pricing = JSON.parse(localStorage.getItem("tz_admin_pricing") || "{}");
+  const footballRate = pricing.football || 600;
+  const cricketRate = pricing.cricket || 700;
+  const rate = selectedSport === 'Football' ? footballRate : cricketRate;
+
   // 17 Hourly Slots from 6 AM to 11 PM
   const timeSlots = [
     "06:00 AM - 07:00 AM",
@@ -159,7 +165,6 @@ export default function Book() {
       return { from: startSegPart, to: endSegPart };
     });
 
-    const rate = selectedSport === 'Football' ? 600 : 700;
     const totalPrice = allSlots.length * rate;
 
     const booking = {
@@ -372,7 +377,7 @@ export default function Book() {
                     {isSplit && <span className="text-[10px] text-amber-400 bg-amber-400/10 px-2 py-0.5 rounded font-sans uppercase font-semibold">Split Selection</span>}
                   </div>
                   <div className="text-sm font-mono text-primary font-bold">
-                    Total Price: {selectedIndices.length} hrs × {selectedSport === 'Football' ? '₹600' : '₹700'} = ₹{selectedIndices.length * (selectedSport === 'Football' ? 600 : 700)}
+                    Total Price: {selectedIndices.length} hrs × {selectedSport === 'Football' ? `₹${footballRate}` : `₹${cricketRate}`} = ₹{selectedIndices.length * rate}
                   </div>
                 </div>
               )}
@@ -440,13 +445,13 @@ export default function Book() {
                 <div className="flex justify-between border-b border-primary/5 pb-2">
                   <span className="text-slate-500">Total:</span>
                   <span className={details.selectedIndices.length > 0 ? "text-primary font-black text-sm" : "text-slate-500 italic"}>
-                    {details.selectedIndices.length > 0 ? `Total: ₹${details.selectedIndices.length * (selectedSport === 'Football' ? 600 : 700)}` : "None"}
+                    {details.selectedIndices.length > 0 ? `Total: ₹${details.selectedIndices.length * rate}` : "None"}
                   </span>
                 </div>
 
                 <div className="flex justify-between pt-1">
                   <span className="text-slate-500">Hourly Rate:</span>
-                  <span className="text-white">{selectedSport === 'Football' ? '₹600' : '₹700'}/hr</span>
+                  <span className="text-white">{selectedSport === 'Football' ? `₹${footballRate}` : `₹${cricketRate}`}/hr</span>
                 </div>
 
                 {/* Info block regarding split booking */}
