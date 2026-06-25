@@ -139,102 +139,123 @@ export function useTurfBot() {
     setIsLoading(true);
     setStatusMessage('');
 
-    // Prepare assistant slot
-    let assistantContent = '';
-    
     // Determine if we are on an admin page
     const isAdmin = window.location.pathname.startsWith('/admin');
-    
-    // Call streamChat with callbacks
-    await streamChat(
-      updatedMessages,
-      { bookings, tournaments, registrations, isAdmin },
-      {
-        onChunk: (chunk) => {
-          setIsLoading(false);
-          setStatusMessage('');
-          assistantContent += chunk;
-          
-          setMessages(prev => {
-            const last = prev[prev.length - 1];
-            if (last && last.role === 'assistant' && !last.isFinished) {
-              return [
-                ...prev.slice(0, -1),
-                { ...last, content: assistantContent }
-              ];
-            } else {
-              return [
-                ...prev,
-                { role: 'assistant', content: assistantContent, timestamp: new Date().toISOString() }
-              ];
+
+    try {
+      // Prepare assistant slot
+      let assistantContent = '';
+      
+      // Call streamChat with callbacks
+      await streamChat(
+        updatedMessages,
+        { bookings, tournaments, registrations, isAdmin },
+        {
+          onChunk: (chunk) => {
+            setIsLoading(false);
+            setStatusMessage('');
+            assistantContent += chunk;
+            
+            setMessages(prev => {
+              const last = prev[prev.length - 1];
+              if (last && last.role === 'assistant' && !last.isFinished) {
+                return [
+                  ...prev.slice(0, -1),
+                  { ...last, content: assistantContent }
+                ];
+              } else {
+                return [
+                  ...prev,
+                  { role: 'assistant', content: assistantContent, timestamp: new Date().toISOString() }
+                ];
+              }
+            });
+          },
+          onStatus: (status) => {
+            setStatusMessage(status);
+          },
+          onMetadata: (metadata) => {
+            console.log("Stream metadata received:", metadata);
+            
+            // Execute client-side localStorage sync if required
+            if (metadata.messageType === 'booking_card' && metadata.data) {
+              // Confirm booking
+              addBooking(metadata.data);
+            } else if (metadata.messageType === 'text' && metadata.data) {
+              const data = metadata.data;
+              if (data.success && data.registration) {
+                // Confirm tournament registration
+                addRegistration(data.registration);
+              }
+              if (data.success && data.bookingId) {
+                // Confirm cancellation
+                cancelBooking(data.bookingId);
+              }
             }
-          });
-        },
-        onStatus: (status) => {
-          setStatusMessage(status);
-        },
-        onMetadata: (metadata) => {
-          console.log("Stream metadata received:", metadata);
-          
-          // Execute client-side localStorage sync if required
-          if (metadata.messageType === 'booking_card' && metadata.data) {
-            // Confirm booking
-            addBooking(metadata.data);
-          } else if (metadata.messageType === 'text' && metadata.data) {
-            const data = metadata.data;
-            if (data.success && data.registration) {
-              // Confirm tournament registration
-              addRegistration(data.registration);
-            }
-            if (data.success && data.bookingId) {
-              // Confirm cancellation
-              cancelBooking(data.bookingId);
-            }
+
+            // Append metadata cards details to the assistant message
+            setMessages(prev => {
+              const last = prev[prev.length - 1];
+              if (last && last.role === 'assistant') {
+                return [
+                  ...prev.slice(0, -1),
+                  {
+                    ...last,
+                    isFinished: true,
+                    messageType: metadata.messageType,
+                    data: metadata.data,
+                    functionCall: metadata.functionCall,
+                    functionResult: metadata.functionResult,
+                    thoughtSignature: metadata.thoughtSignature
+                  }
+                ];
+              }
+              return prev;
+            });
+
+            // Set quick replies
+            setQuickReplies(metadata.quickReplies || []);
+          },
+          onError: (err) => {
+            console.error("Stream error:", err);
+            setIsLoading(false);
+            setStatusMessage('');
+            setMessages(prev => [
+              ...prev,
+              {
+                role: 'assistant',
+                content: "I'm having a connection hiccup right now, but I can still help! Try asking about slot availability, pricing, or tournaments — or use the quick links below.",
+                timestamp: new Date().toISOString(),
+                isFinished: true
+              }
+            ]);
+            setQuickReplies(['Check Availability', 'Book a Slot', 'View Tournaments', 'Contact Us']);
+          },
+          onDone: () => {
+            setIsLoading(false);
+            setStatusMessage('');
           }
-
-          // Append metadata cards details to the assistant message
-          setMessages(prev => {
-            const last = prev[prev.length - 1];
-            if (last && last.role === 'assistant') {
-              return [
-                ...prev.slice(0, -1),
-                {
-                  ...last,
-                  isFinished: true,
-                  messageType: metadata.messageType,
-                  data: metadata.data,
-                  functionCall: metadata.functionCall,
-                  functionResult: metadata.functionResult,
-                  thoughtSignature: metadata.thoughtSignature
-                }
-              ];
-            }
-            return prev;
-          });
-
-          // Set quick replies
-          setQuickReplies(metadata.quickReplies || []);
-        },
-        onError: (err) => {
-          console.error("Stream error:", err);
-          setIsLoading(false);
-          setStatusMessage('');
-          setMessages(prev => [
-            ...prev,
-            {
-              role: 'assistant',
-              content: "Enna aachu nu theriyala! I had trouble connecting. Can you try again or call us at +91 98765 43210?",
-              timestamp: new Date().toISOString()
-            }
-          ]);
-          setQuickReplies(INITIAL_QUICK_REPLIES);
-        },
-        onDone: () => {
-          setIsLoading(false);
-          setStatusMessage('');
         }
-      }
-    );
+      );
+    } catch (error) {
+      console.error('[TurfBot] Caught error in message handler:', error);
+      console.error('[TurfBot] Error type:', error.constructor.name);
+      console.error('[TurfBot] Error message:', error.message);
+      console.error('[TurfBot] Stack trace:', error.stack);
+      
+      setMessages(prev => [
+        ...prev,
+        {
+          role: 'assistant',
+          content: "I hit a snag processing that. Let's try something else — ask me about availability, pricing, or tournaments!",
+          timestamp: new Date().toISOString(),
+          isFinished: true
+        }
+      ]);
+      setQuickReplies(['Check Availability', 'Book a Slot', 'View Tournaments']);
+      setIsLoading(false);
+      setStatusMessage('');
+    }
 
   }, [messages, bookings, tournaments, registrations, addBooking, addRegistration, cancelBooking]);
 

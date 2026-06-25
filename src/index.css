@@ -67,6 +67,15 @@
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
 }
 
+.react-datepicker-wrapper {
+  display: block !important;
+  width: 100% !important;
+}
+
+.react-datepicker-popper {
+  z-index: 9999 !important;
+}
+
 .dark .react-datepicker {
   background-color: #111916 !important;
   color: #E8F5E9 !important;

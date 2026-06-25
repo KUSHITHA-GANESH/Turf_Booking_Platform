@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import { MapPin, Phone, Mail, Clock, Send, MessageSquare, ShieldCheck, ExternalLink } from 'lucide-react';
 import { useBookings } from '../context/BookingContext';
+import { useTurfSettings } from '../hooks/useTurfSettings';
 
 export default function Contact() {
   const { showToast } = useBookings();
@@ -9,6 +10,7 @@ export default function Contact() {
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
+  const settings = useTurfSettings();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,7 +37,7 @@ export default function Contact() {
     setMessage('');
   };
 
-  const mapIframeUrl = "https://maps.google.com/maps?q=Jawaharlal+Nehru+Stadium+Chennai&output=embed";
+  const mapIframeUrl = `https://maps.google.com/maps?q=${encodeURIComponent(settings.address)}&output=embed`;
 
   return (
     <div id="contact-stage" className="font-sans text-slate-800 dark:text-[#E8F5E9] min-h-screen pt-28 pb-20 px-4 bg-slate-50 dark:bg-gradient-to-b dark:from-[#0A0F0D] dark:via-[#111916] dark:to-[#0A0F0D] transition-colors duration-300">
@@ -161,7 +163,7 @@ export default function Contact() {
                   <div>
                     <h4 className="text-[11px] text-slate-500 uppercase tracking-wider">Ground Address</h4>
                     <span className="text-sm font-sans font-medium text-slate-700 dark:text-white leading-relaxed block mt-0.5">
-                      Jawaharlal Nehru Stadium Complex, Sydenhams Road, Periamet, Chennai, IN 600003
+                      {settings.address}
                     </span>
                   </div>
                 </div>
@@ -171,7 +173,7 @@ export default function Contact() {
                     <Phone className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
                     <div>
                       <h4 className="text-[11px] text-slate-500 uppercase tracking-wider">Inquiries Helpline</h4>
-                      <span className="text-sm text-slate-700 dark:text-white block mt-0.5">+91 98765 43210</span>
+                      <span className="text-sm text-slate-700 dark:text-white block mt-0.5">{settings.phone}</span>
                     </div>
                   </div>
 
@@ -179,7 +181,7 @@ export default function Contact() {
                     <Mail className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
                     <div>
                       <h4 className="text-[11px] text-slate-500 uppercase tracking-wider">Corporate Support Email</h4>
-                      <span className="text-sm text-slate-700 dark:text-white block mt-0.5">bookings@turfzone.com</span>
+                      <span className="text-sm text-slate-700 dark:text-white block mt-0.5">{settings.email}</span>
                     </div>
                   </div>
                 </div>
@@ -189,7 +191,7 @@ export default function Contact() {
                   <div>
                     <h4 className="text-[11px] text-slate-500 uppercase tracking-wider">Gate Booking Hours</h4>
                     <span className="text-sm font-sans font-medium text-slate-700 dark:text-white block mt-0.5">
-                      Open daily from 06:00 AM to 11:00 PM <span className="text-[#6B7C72]">(Weekends until Midnight)</span>
+                      Open daily from {settings.openFrom} to {settings.openTo}
                     </span>
                   </div>
                 </div>
@@ -198,7 +200,7 @@ export default function Contact() {
               {/* Instant WhatsApp support bubble link */}
               <div className="pt-2 border-t border-primary/5">
                 <a
-                  href="https://wa.me/919876543210?text=Hi!%20I%20want%20to%20chat%20with%20TurfZone%20Chennai%20Arena%20admins."
+                  href={`https://wa.me/${settings.whatsapp}?text=Hi! I want to chat with ${settings.turfName} admins.`}
                   target="_blank"
                   rel="noopener noreferrer"
                   referrerPolicy="no-referrer"
@@ -222,7 +224,7 @@ export default function Contact() {
               />
               <div className="absolute bottom-5 right-5">
                 <a
-                  href="https://maps.google.com/?q=Jawaharlal+Nehru+Stadium+Chennai"
+                  href={`https://maps.google.com/?q=${encodeURIComponent(settings.address)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-1 bg-[#111916]/90 border border-primary/20 text-[#E8F5E9] text-xs font-mono font-medium px-3 py-1.5 rounded-lg backdrop-blur-sm shadow hover:border-primary transition-colors"

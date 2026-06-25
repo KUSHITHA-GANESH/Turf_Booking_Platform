@@ -1,8 +1,10 @@
 import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin, Shield, Twitter, Facebook, Instagram, Share2 } from 'lucide-react';
+import { useTurfSettings } from '../hooks/useTurfSettings';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+  const settings = useTurfSettings();
 
   return (
     <footer id="main-footer" className="bg-slate-100 dark:bg-[#050807] border-t border-slate-200 dark:border-primary/15 pt-16 pb-8 font-sans transition-colors duration-300">
@@ -63,12 +65,12 @@ export default function Footer() {
             </h4>
             <ul className="space-y-3 text-sm text-slate-400">
               <li className="flex justify-between">
-                <span>Weekdays:</span>
-                <span className="text-primary font-mono font-medium">06:00 AM - 11:00 PM</span>
+                <span>Timings:</span>
+                <span className="text-primary font-mono font-medium">{settings.openFrom} - {settings.openTo}</span>
               </li>
               <li className="flex justify-between">
                 <span>Weekends:</span>
-                <span className="text-primary font-mono font-medium">05:00 AM - Midnight</span>
+                <span className="text-primary font-mono font-medium">Open Daily</span>
               </li>
               <li className="flex justify-between">
                 <span>Holiday Slots:</span>
@@ -88,15 +90,15 @@ export default function Footer() {
             <ul className="space-y-4 text-sm text-slate-400">
               <li className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
-                <span>Jawaharlal Nehru Stadium Complex, Sydenhams Rd, Periamet, Chennai, Tamil Nadu 600003</span>
+                <span>{settings.address}</span>
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="w-5 h-5 text-primary flex-shrink-0" />
-                <span className="font-mono">+91 98765 43210</span>
+                <span className="font-mono">{settings.phone}</span>
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="w-5 h-5 text-primary flex-shrink-0" />
-                <span className="font-mono">bookings@turfzone.com</span>
+                <span className="font-mono">{settings.email}</span>
               </li>
             </ul>
           </div>
@@ -105,7 +107,7 @@ export default function Footer() {
 
         {/* Divider & Copyright */}
         <div className="border-t border-primary/10 pt-8 flex flex-col md:flex-row items-center justify-between text-xs text-slate-500 gap-4">
-          <p>© {currentYear} TurfZone Arena Pvt. Ltd. All rights reserved.</p>
+          <p>© {currentYear} {settings.turfName} Pvt. Ltd. All rights reserved.</p>
           <div className="flex gap-6">
             <a href="#" className="hover:text-primary transition-colors">Privacy Policy</a>
             <a href="#" className="hover:text-primary transition-colors">Terms of Service</a>

@@ -279,6 +279,7 @@ export default function Book() {
                     dateFormat="yyyy-MM-dd"
                     customInput={<CustomDateInput />}
                     calendarStartDay={1}
+                    portalId="datepicker-portal"
                   />
                 </div>
               </div>

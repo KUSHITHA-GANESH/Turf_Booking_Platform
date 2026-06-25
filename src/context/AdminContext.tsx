@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import { saveTurfSettings } from '../hooks/useTurfSettings';
 
 export interface AdminSettings {
   turfName: string;
@@ -277,7 +278,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
 
   const updateSettings = (newSettings: AdminSettings) => {
     setSettings(newSettings);
-    localStorage.setItem("tz_admin_settings", JSON.stringify(newSettings));
+    saveTurfSettings(newSettings);
     // Trigger training when operating hours are updated
     fetch("/api/train", {
       method: "POST",

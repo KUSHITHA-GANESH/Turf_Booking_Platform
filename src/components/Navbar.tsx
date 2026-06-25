@@ -1,13 +1,18 @@
 import { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Sun, Moon, Menu, X, CalendarCheck, HelpCircle, PhoneCall, ListFilter } from 'lucide-react';
+import { useTurfSettings } from '../hooks/useTurfSettings';
 import { useBookings } from '../context/BookingContext';
+import { useAuth } from '../context/AuthContext';
 
 export default function Navbar() {
   const { darkMode, toggleDarkMode } = useBookings();
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+  const settings = useTurfSettings();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -22,7 +27,7 @@ export default function Navbar() {
   }, []);
 
   const links = [
-    { title: 'Home', path: '/' },
+    { title: 'Home', path: '/home' },
     { title: 'Book Now', path: '/book' },
     { title: 'Tournaments', path: '/tournaments' },
     { title: 'My Bookings', path: '/bookings' },
@@ -82,6 +87,17 @@ export default function Navbar() {
                 </Link>
               );
             })}
+            {user && (
+              <button
+                onClick={() => {
+                  logout();
+                  navigate('/');
+                }}
+                className="text-sm font-medium text-red-600 hover:text-red-800 focus:outline-none"
+              >
+                Logout
+              </button>
+            )}
           </div>
 
           {/* Action Tools: Theme + Burger */}
@@ -146,6 +162,17 @@ export default function Navbar() {
                   </Link>
                 );
               })}
+              {user && (
+                <button
+                  onClick={() => {
+                    logout();
+                    navigate('/');
+                  }}
+                  className="text-lg font-medium text-red-600 hover:text-red-800 py-2 px-3"
+                >
+                  Logout
+                </button>
+              )}
             </div>
           </div>
 
@@ -155,7 +182,7 @@ export default function Navbar() {
               ★ Premium Turf Bookings
             </p>
             <p className="text-xs text-slate-500 font-mono mt-1">
-              Chennai Central Arena
+              {settings.turfName}
             </p>
           </div>
         </div>

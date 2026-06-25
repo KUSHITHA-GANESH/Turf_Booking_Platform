@@ -7,7 +7,7 @@ import { FiEye, FiEyeOff } from "react-icons/fi";
 // Google Font import (handled in index.html or via @import in CSS)
 
 export default function Login() {
-  const { login, user, loading } = useAuth();
+  const { login, user, loading, loginLoading } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -19,7 +19,24 @@ export default function Login() {
     e.preventDefault();
     try {
       const cred = await login(email, password);
-      const role = cred?.user?.role || user?.role;
+      // Retrieve the role from the context user state, or from a Firestore doc fetch if not set.
+      let role = 'user';
+      if (cred?.user?.role) {
+        role = cred.user.role;
+      } else {
+        // Fallback: Fetch user document from Firestore directly to get role
+        try {
+          const { db } = await import("../firebase/firebase");
+          const { doc, getDoc } = await import("firebase/firestore");
+          const userDoc = await getDoc(doc(db, "users", cred.user.uid));
+          if (userDoc.exists()) {
+            role = userDoc.data().role || 'user';
+          }
+        } catch (e) {
+          console.error("Error reading role during login redirect:", e);
+        }
+      }
+      
       if (role === 'admin') {
         navigate('/admin/dashboard');
       } else {
@@ -84,10 +101,10 @@ export default function Login() {
           )}
           <button
             type="submit"
-            disabled={loading}
+            disabled={loginLoading}
             className="w-full py-4 bg-primary text-black font-semibold rounded-xl uppercase tracking-wider text-xs hover:bg-[#00E562] active:scale-95 transition-all shadow-lg shadow-primary/10 hover:shadow-primary/20 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? (
+            {loginLoading ? (
               <svg
                 className="animate-spin h-5 w-5 mx-auto text-black"
                 xmlns="http://www.w3.org/2000/svg"

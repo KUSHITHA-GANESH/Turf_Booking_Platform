@@ -11,6 +11,7 @@ export const useAuth = () => useContext(AuthContext);
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [loginLoading, setLoginLoading] = useState(false);
 
   // Listen for auth state changes (skip when mock auth is enabled)
   useEffect(() => {
@@ -38,7 +39,7 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const login = async (email, password) => {
-    setLoading(true);
+    setLoginLoading(true);
     try {
       if (isMockEnabled()) {
         // Use mock login
@@ -54,7 +55,7 @@ export const AuthProvider = ({ children }) => {
       // onAuthStateChanged will update user
       return cred;
     } finally {
-      setLoading(false);
+      setLoginLoading(false);
     }
   };
 
@@ -93,6 +94,7 @@ export const AuthProvider = ({ children }) => {
   const value = {
     user,
     loading,
+    loginLoading,
     login,
     signup,
     logout,

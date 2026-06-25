@@ -30,8 +30,8 @@ function ChatbotRouter() {
 // Page imports moved to top
 
 // Admin Pages
-import AdminLogin from './pages/admin/AdminLogin';
 import AdminDashboard from './pages/admin/AdminDashboard';
+import { Navigate } from 'react-router-dom';
 
 function AppContent() {
   const location = useLocation();
@@ -50,13 +50,14 @@ function AppContent() {
       <main className="flex-grow">
         <Routes>
             <Route path="/" element={<Login />} />
+            <Route path="/login" element={<Login />} />
             <Route path="/home" element={<Home />} />
             <Route path="/book" element={<Book />} />
             <Route path="/tournaments" element={<Tournaments />} />
             <Route path="/confirmation" element={<Confirmation />} />
             <Route path="/bookings" element={<MyBookings />} />
             <Route path="/contact" element={<Contact />} />
-            <Route path="/admin" element={<AdminLogin />} />
+            <Route path="/admin" element={<Navigate to="/" replace />} />
             <Route path="/admin/dashboard" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
             <Route path="*" element={<NotFound />} />
         </Routes>

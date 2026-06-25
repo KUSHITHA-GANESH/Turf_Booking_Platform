@@ -1026,7 +1026,12 @@ router.post('/chat', async (req, res) => {
             sport: toolResult.summary.sport,
             date: toolResult.summary.date,
             displayRange: toolResult.summary.timeRange,
-            totalPrice: toolResult.summary.totalPrice.replace('₹', '')
+            totalPrice: toolResult.summary.totalPrice.replace('₹', ''),
+            name: toolResult.summary.name || toolCall.args.name,
+            phone: toolResult.summary.phone || toolCall.args.phone,
+            slots: toolCall.args.slots,
+            email: toolCall.args.email || '',
+            notes: toolCall.args.notes || ''
           };
           quickReplies = ["Remind me", "No thanks"];
         } else if (toolName === 'cancel_booking') {

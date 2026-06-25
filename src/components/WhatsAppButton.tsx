@@ -1,21 +1,10 @@
 import { MessageSquareCode } from 'lucide-react';
 
-export default function WhatsAppButton() {
-  const storedSettings = localStorage.getItem("tz_admin_settings");
-  let phone = "919876543210";
-  
-  if (storedSettings) {
-    try {
-      const parsed = JSON.parse(storedSettings);
-      if (parsed.whatsapp) {
-        phone = parsed.whatsapp;
-      }
-    } catch (e) {
-      console.error("Error reading WhatsApp setting:", e);
-    }
-  }
+import { useTurfSettings } from '../hooks/useTurfSettings';
 
-  const whatsappUrl = `https://wa.me/${phone}?text=Hi!%20I%20want%20to%20book%20a%20turf%20slot.`;
+export default function WhatsAppButton() {
+  const settings = useTurfSettings();
+  const whatsappUrl = `https://wa.me/${settings.whatsapp}?text=Hi! I want to know more about ${settings.turfName}.`;
 
   return (
     <a
